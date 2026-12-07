@@ -98,8 +98,8 @@ def run_benchmarks():
         print(f"Grid {size}x{size} ({nodes_count} nodes): Custom={custom_time_ms:.2f}ms | NetworkX={nx_time_ms:.2f}ms | Cost Diff={cost_diff:.6f}")
 
     df = pd.DataFrame(results)
-    df.to_csv('/workspace/scratch/benchmark_results.csv', index=False)
-    print("Benchmark results saved to /workspace/scratch/benchmark_results.csv")
+    df.to_csv('benchmark_results.csv', index=False) 
+    print("Benchmark results saved to benchmark_results.csv")
     return df
 
 
