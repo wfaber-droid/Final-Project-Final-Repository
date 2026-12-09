@@ -36,5 +36,8 @@ Lazy Deletion: Made sure `is_empty()` checks the active dictionary rather than r
 
 ## Running Tests
 
+#Run sample route
+python my_route.py
+
 # Run benchmark
 python benchmark.py
