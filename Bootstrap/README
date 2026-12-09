@@ -1,0 +1,43 @@
+# Bootstrap Subproject: Grid Pathfinding &amp; Priority Queue Engine
+
+This subproject forms the foundation for the ND Robotic Football pathfinding engine. 
+It extends the graph concepts from HW10B by building a custom Dijkstra shortest-path solver on a 2D spatial grid and comparing its performance against NetworkX.
+
+## Key Components
+
+1. Custom MinHeap (`dijkstra_grid.py`)
+
+* Built on top of Python's `heapq`.
+* Uses lazy deletion via an `entry_finder` dictionary so priority updates run in O(log V) time without scanning the heap array.
+* Includes a sequence counter (`counter`) in each tuple (`[priority, counter, item]`) to break ties when two nodes have identical path costs.
+
+2. GridGraph (`dijkstra_grid.py`)
+
+* Models the 100x53 yard field as an implicit graph rather than storing explicit edge objects.
+* `get_neighbors(r, c)` dynamically generates valid 8-directional moves (orthogonal cost 1.0, diagonal cost 1.414).
+* Defender hazard zones calculate extra terrain cost based on Euclidean distance: `penalty = max_penalty * (1.0 - distance / radius)`
+
+3. Dijkstra Implementation (`custom_dijkstra`)
+
+* Tracks tentative distances and predecessors.
+* Terminates early once the target node is popped from the queue.
+* Reconstructs the shortest path by backtracking from target to start.
+
+## Benchmark Results
+
+Tested on grid sizes from 10x10 (100 nodes) to 100x100 (10,000 nodes) against `networkx.dijkstra_path()`:
+
+Key takeaway: The custom implementation matches NetworkX's path cost exactly (0.0 delta) while scaling smoothly with grid size.
+
+## Debugging
+heapq Tie-Breaking: Initially hit a `TypeError` when two nodes had equal priority because Python tried to compare node tuples directly. Adding an auto-incrementing integer counter solved this cleanly.
+elative File Paths: Fixed cross-platform path errors by using relative file locations for saving benchmark CSV results.
+Lazy Deletion: Made sure `is_empty()` checks the active dictionary rather than raw heap length so stale entries don't cause extra iterations.
+
+## Running Tests
+
+# Run unit tests
+python test_suite.py
+
+# Run benchmark suite
+python benchmark.py
