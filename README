@@ -1,77 +1,70 @@
-ND Robotic Football: Field Navigation & Route Pathfinding Engine
-Overview
-This project is an autonomous route planning engine built for a receiver robot on a Notre Dame Robotic Football field (100x53 yards). Stationary defenders act as zone coverage hazards by projecting high-cost penalty zones around themselves.
-The engine uses a two-stage approach:
+# ND Robotic Football - Route Pathfinding & Trajectory Engine
 
-Global Search (Dijkstra's Algorithm): Finds the optimal, lowest-cost grid path that dodges defender hazard zones.
-Trajectory Smoothing (Bézier Curves): Converts discrete 8-directional grid steps into a smooth, continuous curve (B(t)) so a real robot can run the route without making sharp 45° or 90° stops.
+A 2D pathfinding and route smoothing engine built for autonomous receiver robots on a Notre Dame robotic football field (100x53 yards).
 
+This project plans optimal receiver routes around defender coverage zones using Dijkstra's algorithm on a weighted grid, then applies quadratic Bézier curve smoothing so the robot can follow the path continuously.
 
-Key Features
+## Features
 
-Custom MinHeap Dijkstra Solver (dijkstra_grid.py): Pure-Python Dijkstra algorithm built on top of a custom MinHeap with lazy deletion and tie-breaking.
-Dynamic Defender Penalty Zones: Defenders emit concentric cost zones where movement penalty drops off linearly based on distance to defender center.
-Bézier Trajectory Generator (bezier_smoothing.py): Filters out straight-line grid nodes, extracts key corner waypoints, and fits quadratic Bézier curves for smooth robot motion.
-2D Notre Dame Field Visualizer (field_visualizer.py): Uses Matplotlib to draw the green field, yard lines, defender coverage rings, grid path (gold), and smooth Bézier curve (cyan).
-Interactive Playbook & Custom Scenario Builder (main.py): Includes 4 preset football plays (Slant, Out, Post, Screen Pass vs. Blitz), plus an interactive menu to place/move defenders on the fly.
-Unit Test Suite (test_suite.py): 11 automated tests covering MinHeap, GridGraph, custom_dijkstra, and bezier_smoothing.
+* **Custom MinHeap Dijkstra Engine**: Fast priority-queue search on a 2D spatial grid.
+* **Dynamic Defender Hazard Fields**: Defenders project penalty radii that increase movement cost the closer the route gets to them.
+* **Bézier Curve Trajectory Smoothing**: Converts sharp 8-directional grid turns into smooth curves.
+* **Interactive Playbook CLI**: Run preset receiver routes (Slant, Out, Post, Screen) or place defenders interactively on the field.
+* **2D Field Visualizer**: Renders Notre Dame turf, defender hazard zones, grid paths, and smoothed curves using Matplotlib.
 
+## Quick Start
 
-Project Structure
-ND-Robotic-Football-Pathfinding/
-├── dijkstra_grid.py        # Custom MinHeap & GridGraph Dijkstra Engine
-├── bezier_smoothing.py     # Waypoint extraction & Quadratic Bézier curve generator
-├── field_visualizer.py     # 2D Notre Dame field turf & route renderer (Matplotlib)
-├── main.py                 # Interactive Playbook CLI & Custom Scenario Builder
-├── test_suite.py           # Comprehensive unittest suite (11 test cases)
-├── benchmark.py            # Performance profiling vs NetworkX
-├── benchmark_results.csv   # Benchmark timing data across grid scales
-├── benchmark_chart.png     # Visual scaling chart (100 to 10,000 nodes)
-├── README_bootstrap.md     # Dedicated bootstrap milestone documentation
-└── README.md               # Main project documentation
+### Prerequisites
 
+Install the required Python packages:
 
-Key Points
-Data Structures & Algorithms
+```
+pip install numpy matplotlib pandas networkx
 
-Graph Representation: The 100x53 field is modeled as an implicit 2D spatial grid graph (GridGraph) supporting 8-directional movement.
-Priority Queue: The MinHeap class uses lazy deletion ($O(\log V)$) with an entry_finder map to update node priorities without $O(N)$ heap scans.
-Trajectory Generation: Discrete grid paths are filtered into key inflection points, then smoothed using quadratic Bézier curves:
-B(t) = (1-t)^2 * P0 + 2*(1-t)*t * P1 + t^2 * P2
+```
 
-Coding & Architecture
+### Running the App
 
-Fully modular design with clean imports across files.
-Supports both interactive terminal menus and headless automation flags (python3 main.py --all).
+Run the interactive playbook and defender builder:
 
+```
+python main.py
 
-Lessons Learned & Debugging
+```
 
-VS Code Execution Aliases on Windows: When running python3 main.py in VS Code, Windows tried opening the Microsoft Store because of Windows App Execution Aliases. Turning off the execution alias in Windows Settings resolved the issue.
-Missing Python Packages: Encountered ModuleNotFoundError: No module named 'numpy' on a fresh setup. Installed missing dependencies with pip install numpy matplotlib pandas networkx.
-Path Smoothing Safety: Early Bézier tests sometimes cut corners too close to defender centers. Adding waypoint extraction before curve generation ensures the smooth curve closely tracks the safe Dijkstra route topology.
+To run all preset plays non-interactively and generate plot images:
+
+```
+python main.py --all
+
+```
+
+To run the unit test suite:
+
+```
+python tests.py
+
+```
 
 
-Use of AI
-I used AI as a coding assistant and coach throughout this project:
+## Project Structure
 
-It helped me structure the Bézier curve math and waypoint filtering functions in bezier_smoothing.py.
-It helped set up the interactive CLI menu options in main.py for dynamic defender placement.
-It helped write unit tests in test_suite.py to make sure heap pop operations and edge cost logic worked properly.
+| File                  | Description                                                                                    |
+| --------------------- | ---------------------------------------------------------------------------------------------- |
+| `dijkstra_grid.py`    | Core `MinHeap` priority queue, `GridGraph` field representation, and `custom_dijkstra` solver. |
+| `bezier_smoothing.py` | Waypoint extraction and quadratic Bézier curve interpolation.                                  |
+| `field_visualizer.py` | 2D field rendering and route plot generator using Matplotlib.                                  |
+| `main.py`             | Main CLI application, preset playbook calls, and interactive defender placement tool.          |
+| `test_suite.py`       | Unit tests for heap operations, grid bounds, defender math, and curve smoothing.               |
+| `benchmark.py`        | Performance profiler comparing execution speed and path cost against NetworkX.                 |
 
+## How It Works
 
-Human written & reviewed for CSE 20312.
+1. Grid Pathfinding: The field is represented as a 100x53 grid. Movement in 8 directions uses base step costs (1.0 for straight, 1.414 for diagonal). Defenders add a penalty cost that decreases linearly from their center: `penalty = max_penalty * (1.0 - distance / radius)`.
+2. Priority Queue: `MinHeap` wraps `heapq` with lazy deletion to update node priorities efficiently. An internal counter prevents comparison errors when two nodes have equal distance.
+3. Route Smoothing: Grid paths produce sharp 45°/90° corners. `bezier_smoothing.py` finds the key turning points and fits quadratic Bézier curves between them to generate a smooth trajectory.
 
-How to Run
-1. Run the Main Playbook App & Interactive Builder
-python3 main.py
+## Benchmarks
 
-Choose from preset play calls, design custom defender setups ([C]), or modify existing plays ([M]).
-2. Run All Plays Non-Interactively
-python3 main.py --all
-
-3. Run the Unit Test Suite
-python3 test_suite.py
-
-4. Run the Bootstrap Benchmark Suite
-python3 benchmark.py
+Tested against NetworkX across grid sizes up to 10,000 nodes (100x100 grid):
+Runtime: Solves a 10,000-node graph search in \~133 ms in pure Python.
