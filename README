@@ -1,6 +1,6 @@
 # ND Robotic Football - Route Pathfinding & Trajectory Engine
 
-A 2D pathfinding and route smoothing engine built for autonomous receiver robots on a Notre Dame robotic football field.
+A 2D pathfinding and route smoothing engine built for autonomous receiver robots on a robotic football field.
 
 This project plans optimal receiver routes around defender coverage zones using Dijkstra's algorithm on a weighted grid, then applies quadratic Bézier curve smoothing so the robot can follow the path continuously.
 
