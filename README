@@ -1,0 +1,77 @@
+ND Robotic Football: Field Navigation & Route Pathfinding Engine
+Overview
+This project is an autonomous route planning engine built for a receiver robot on a Notre Dame Robotic Football field (100x53 yards). Stationary defenders act as zone coverage hazards by projecting high-cost penalty zones around themselves.
+The engine uses a two-stage approach:
+
+Global Search (Dijkstra's Algorithm): Finds the optimal, lowest-cost grid path that dodges defender hazard zones.
+Trajectory Smoothing (Bézier Curves): Converts discrete 8-directional grid steps into a smooth, continuous curve (B(t)) so a real robot can run the route without making sharp 45° or 90° stops.
+
+
+Key Features
+
+Custom MinHeap Dijkstra Solver (dijkstra_grid.py): Pure-Python Dijkstra algorithm built on top of a custom MinHeap with lazy deletion and tie-breaking.
+Dynamic Defender Penalty Zones: Defenders emit concentric cost zones where movement penalty drops off linearly based on distance to defender center.
+Bézier Trajectory Generator (bezier_smoothing.py): Filters out straight-line grid nodes, extracts key corner waypoints, and fits quadratic Bézier curves for smooth robot motion.
+2D Notre Dame Field Visualizer (field_visualizer.py): Uses Matplotlib to draw the green field, yard lines, defender coverage rings, grid path (gold), and smooth Bézier curve (cyan).
+Interactive Playbook & Custom Scenario Builder (main.py): Includes 4 preset football plays (Slant, Out, Post, Screen Pass vs. Blitz), plus an interactive menu to place/move defenders on the fly.
+Unit Test Suite (test_suite.py): 11 automated tests covering MinHeap, GridGraph, custom_dijkstra, and bezier_smoothing.
+
+
+Project Structure
+ND-Robotic-Football-Pathfinding/
+├── dijkstra_grid.py        # Custom MinHeap & GridGraph Dijkstra Engine
+├── bezier_smoothing.py     # Waypoint extraction & Quadratic Bézier curve generator
+├── field_visualizer.py     # 2D Notre Dame field turf & route renderer (Matplotlib)
+├── main.py                 # Interactive Playbook CLI & Custom Scenario Builder
+├── test_suite.py           # Comprehensive unittest suite (11 test cases)
+├── benchmark.py            # Performance profiling vs NetworkX
+├── benchmark_results.csv   # Benchmark timing data across grid scales
+├── benchmark_chart.png     # Visual scaling chart (100 to 10,000 nodes)
+├── README_bootstrap.md     # Dedicated bootstrap milestone documentation
+└── README.md               # Main project documentation
+
+
+Key Points
+Data Structures & Algorithms
+
+Graph Representation: The 100x53 field is modeled as an implicit 2D spatial grid graph (GridGraph) supporting 8-directional movement.
+Priority Queue: The MinHeap class uses lazy deletion ($O(\log V)$) with an entry_finder map to update node priorities without $O(N)$ heap scans.
+Trajectory Generation: Discrete grid paths are filtered into key inflection points, then smoothed using quadratic Bézier curves:
+B(t) = (1-t)^2 * P0 + 2*(1-t)*t * P1 + t^2 * P2
+
+Coding & Architecture
+
+Fully modular design with clean imports across files.
+Supports both interactive terminal menus and headless automation flags (python3 main.py --all).
+
+
+Lessons Learned & Debugging
+
+VS Code Execution Aliases on Windows: When running python3 main.py in VS Code, Windows tried opening the Microsoft Store because of Windows App Execution Aliases. Turning off the execution alias in Windows Settings resolved the issue.
+Missing Python Packages: Encountered ModuleNotFoundError: No module named 'numpy' on a fresh setup. Installed missing dependencies with pip install numpy matplotlib pandas networkx.
+Path Smoothing Safety: Early Bézier tests sometimes cut corners too close to defender centers. Adding waypoint extraction before curve generation ensures the smooth curve closely tracks the safe Dijkstra route topology.
+
+
+Use of AI
+I used AI as a coding assistant and coach throughout this project:
+
+It helped me structure the Bézier curve math and waypoint filtering functions in bezier_smoothing.py.
+It helped set up the interactive CLI menu options in main.py for dynamic defender placement.
+It helped write unit tests in test_suite.py to make sure heap pop operations and edge cost logic worked properly.
+
+
+Human written & reviewed for CSE 20312.
+
+How to Run
+1. Run the Main Playbook App & Interactive Builder
+python3 main.py
+
+Choose from preset play calls, design custom defender setups ([C]), or modify existing plays ([M]).
+2. Run All Plays Non-Interactively
+python3 main.py --all
+
+3. Run the Unit Test Suite
+python3 test_suite.py
+
+4. Run the Bootstrap Benchmark Suite
+python3 benchmark.py
