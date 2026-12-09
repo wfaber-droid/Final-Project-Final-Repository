@@ -1,16 +1,16 @@
 # ND Robotic Football - Route Pathfinding & Trajectory Engine
 
-A 2D pathfinding and route smoothing engine built for autonomous receiver robots on a Notre Dame robotic football field (100x53 yards).
+A 2D pathfinding and route smoothing engine built for autonomous receiver robots on a Notre Dame robotic football field.
 
 This project plans optimal receiver routes around defender coverage zones using Dijkstra's algorithm on a weighted grid, then applies quadratic Bézier curve smoothing so the robot can follow the path continuously.
 
 ## Features
 
-* **Custom MinHeap Dijkstra Engine**: Fast priority-queue search on a 2D spatial grid.
-* **Dynamic Defender Hazard Fields**: Defenders project penalty radii that increase movement cost the closer the route gets to them.
-* **Bézier Curve Trajectory Smoothing**: Converts sharp 8-directional grid turns into smooth curves.
-* **Interactive Playbook CLI**: Run preset receiver routes (Slant, Out, Post, Screen) or place defenders interactively on the field.
-* **2D Field Visualizer**: Renders Notre Dame turf, defender hazard zones, grid paths, and smoothed curves using Matplotlib.
+* Custom MinHeap Dijkstra Engine: Fast priority-queue search on a 2D spatial grid.
+* Dynamic Defender Hazard Fields: Defenders project penalty radii that increase movement cost the closer the route gets to them.
+* Bézier Curve Trajectory Smoothing: Converts sharp 8-directional grid turns into smooth curves.
+* Interactive Playbook CLI: Run preset receiver routes (Slant, Out, Post, Screen) or place defenders interactively on the field.
+* 2D Field Visualizer: Renders Notre Dame turf, defender hazard zones, grid paths, and smoothed curves using Matplotlib.
 
 ## Quick Start
 
