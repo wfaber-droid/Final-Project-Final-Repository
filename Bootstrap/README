@@ -36,8 +36,5 @@ Lazy Deletion: Made sure `is_empty()` checks the active dictionary rather than r
 
 ## Running Tests
 
-# Run unit tests
-python test_suite.py
-
-# Run benchmark suite
+# Run benchmark
 python benchmark.py
