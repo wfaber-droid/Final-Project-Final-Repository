@@ -1,6 +1,6 @@
-# Bootstrap Subproject: Grid Pathfinding &amp; Priority Queue Engine
+# Bootstrap Subproject: Grid Pathfinding & Priority Queue Engine
 
-This subproject forms the foundation for the ND Robotic Football pathfinding engine. 
+This subproject forms the foundation for the Robotic Football pathfinding engine. 
 It extends the graph concepts from HW10B by building a custom Dijkstra shortest-path solver on a 2D spatial grid and comparing its performance against NetworkX.
 
 ## Key Components
